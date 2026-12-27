@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Kinara Care",
+    "slug": "kinara-care",
+    "scheme": "kinara",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "ios": { "bundleIdentifier": "care.kinara.app", "supportsTablet": false },
+    "android": { "package": "care.kinara.app" },
+    "plugins": ["expo-router"]
+  }
+}
