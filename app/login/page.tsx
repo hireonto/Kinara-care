@@ -23,11 +23,11 @@ export default function LoginPage() {
       const data = (await res.json().catch(() => ({}))) as { message?: string };
       setStatus(
         res.ok
-          ? "✅ Demo Admin login ho gaya. Dashboard par admin controls aapke session se chalenge."
-          : `⚠️ ${data.message ?? "Login nahi hua."}`,
+          ? "✅ Demo Admin sign-in complete. Admin controls on the dashboard will use your session."
+          : `⚠️ ${data.message ?? "Sign-in failed."}`,
       );
     } catch {
-      setStatus("⚠️ Server se connect nahi ho paya.");
+      setStatus("⚠️ We could not reach the server.");
     } finally {
       setBusy(false);
     }
@@ -35,26 +35,24 @@ export default function LoginPage() {
 
   async function logout() {
     await fetch("/api/auth/session", { method: "DELETE" }).catch(() => undefined);
-    setStatus("Logout ho gaya.");
+    setStatus("You have been signed out.");
   }
 
   return (
     <section className="section">
-      <h2>Family Admin login 🙏</h2>
+      <h2>Family Admin sign-in</h2>
       <p className="center muted" style={{ maxWidth: 560, margin: "0 auto 24px" }}>
-        Admin wahi beta/beti hai jo plan ke paise deta hai — plan, parent,
-        app on/off aur call time sab Admin control karta hai. Parent ko login
-        nahi karna: sirf call uthana hai ya app ka bada button dabana hai.
+        The Admin is the son or daughter who pays for the plan — they control the plan, parent details, app on/off, and call times. Your parent never needs to sign in: they simply answer the call or tap one large button in the app.
       </p>
       <div className="form" style={{ textAlign: "center" }}>
         <p>
           <button type="button" className="btn" style={{ width: "100%" }} disabled>
-            Google se login (jald — setup pending)
+            Continue with Google (coming soon)
           </button>
         </p>
         <p>
           <button type="button" className="btn btn-ghost" style={{ width: "100%" }} disabled>
-            Email OTP se login (jald — setup pending)
+            Sign in with email code (coming soon)
           </button>
         </p>
         <p>
@@ -65,7 +63,7 @@ export default function LoginPage() {
             onClick={demoLogin}
             disabled={busy}
           >
-            {busy ? "Login ho raha hai…" : "Demo Admin login (sirf local testing)"}
+            {busy ? "Signing in…" : "Demo Admin sign-in (local testing only)"}
           </button>
         </p>
         {status && (
@@ -78,7 +76,7 @@ export default function LoginPage() {
             onClick={logout}
             style={{ background: "none", border: 0, color: "inherit", cursor: "pointer", textDecoration: "underline", font: "inherit" }}
           >
-            Logout
+            Sign out
           </button>
         </p>
       </div>

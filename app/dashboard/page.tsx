@@ -19,39 +19,39 @@ export default async function DashboardPage() {
     <section className="section">
       <div className="dash-head">
         <div>
-          <h2 style={{ textAlign: "left" }}>Namaste, {family.adminName} 🙏</h2>
+          <h2 style={{ textAlign: "left" }}>Hello, {family.adminName}</h2>
           <p className="muted">
             {family.parentName} · {family.parentCity} · {plan.name} (${plan.usd} / ₹
             {plan.inr.toLocaleString("en-IN")}) ·{" "}
-            {settings.appEnabled ? "📱 App + call" : "📞 Normal call"} ·{" "}
+            {settings.appEnabled ? "📱 App + call" : "📞 Phone call"} ·{" "}
             <span className="pill pill-green">
               {family.status === "trial" ? "7-day free trial" : family.status}
             </span>
-            {data.demo && <> · demo data</>}
+            {data.demo && <> · sample data</>}
           </p>
         </div>
-        <Link href="/pricing" className="btn btn-small">Plan manage karein</Link>
+        <Link href="/pricing" className="btn btn-small">Manage plan</Link>
       </div>
 
       <div className="grid">
         <article className="tile" style={{ gridColumn: "span 2" }}>
-          <span className="pill pill-green">✅ Aaj ki call ho gayi · {daily.callTimeLabel}</span>
-          <h3 style={{ marginTop: 12 }}>{family.parentName} aaj achhe hain 😊</h3>
+          <span className="pill pill-green">✅ Today’s call completed · {daily.callTimeLabel}</span>
+          <h3 style={{ marginTop: 12 }}>{family.parentName} is doing well today 😊</h3>
           {daily.quote && <p>&ldquo;{daily.quote}&rdquo;</p>}
           <div>
             <div className="report-row"><span>😊 Mood</span><strong>{daily.mood}</strong></div>
-            <div className="report-row"><span>🍽️ Khana</span><strong>{daily.food}</strong></div>
-            <div className="report-row"><span>😴 Neend</span><strong>{daily.sleep}</strong></div>
-            <div className="report-row"><span>💊 Dawai</span><strong>{daily.medicinesTaken}</strong></div>
+            <div className="report-row"><span>🍽️ Meals</span><strong>{daily.food}</strong></div>
+            <div className="report-row"><span>😴 Sleep</span><strong>{daily.sleep}</strong></div>
+            <div className="report-row"><span>💊 Medication</span><strong>{daily.medicinesTaken}</strong></div>
             {daily.discomfort && (
-              <div className="report-row"><span>🦵 Takleef</span><strong>{daily.discomfort}</strong></div>
+              <div className="report-row"><span>🦵 Discomfort</span><strong>{daily.discomfort}</strong></div>
             )}
-            <div className="report-row"><span>📞 Agli call</span><strong>{daily.nextCallLabel}</strong></div>
+            <div className="report-row"><span>📞 Next call</span><strong>{daily.nextCallLabel}</strong></div>
           </div>
         </article>
 
         <article className="tile">
-          <h3>💊 Dawai</h3>
+          <h3>💊 Medication</h3>
           {family.medicines.length > 0 ? (
             family.medicines.map((m) => (
               <div className="report-row" key={m.name}>
@@ -60,26 +60,25 @@ export default async function DashboardPage() {
               </div>
             ))
           ) : (
-            <p className="muted">Dawai list onboarding mein add karein.</p>
+            <p className="muted">Add the medication list during onboarding.</p>
           )}
           <p className="muted">
-            Is hafte dawai adherence: <strong>{data.weekly.medicineAdherencePct}%</strong>
+            Medication adherence this week: <strong>{data.weekly.medicineAdherencePct}%</strong>
           </p>
         </article>
 
         <article className="tile">
           <h3>🚨 Emergency ladder</h3>
-          <div className="report-row"><span>1. Aap (Admin, WhatsApp)</span><strong>2 min mein alert</strong></div>
-          <div className="report-row"><span>2. Kinara human team</span><strong>10 min call-back</strong></div>
-          <div className="report-row"><span>3. {family.localContactName} (local)</span><strong>15 min mein</strong></div>
+          <div className="report-row"><span>1. You (Admin, WhatsApp)</span><strong>Alert within 2 min</strong></div>
+          <div className="report-row"><span>2. Kinara human care team</span><strong>Callback within 10 min</strong></div>
+          <div className="report-row"><span>3. {family.localContactName} (local)</span><strong>Within 15 min</strong></div>
           <p className="muted">
-            Missed call par: 30 min mein retry → 2 ghante mein retry → family alert.
-            3 din lagatar miss = human call + local contact.
+            If a call is missed: retry in 30 minutes → retry in 2 hours → family alert. Three missed days in a row triggers a human call and your local contact.
           </p>
         </article>
 
         <article className="tile" style={{ gridColumn: "span 2" }}>
-          <h3>📅 Is hafte kaisi rahi</h3>
+          <h3>📅 This week at a glance</h3>
           <div className="week">
             {data.week.map((d) => (
               <div key={d.day} className="day">
@@ -90,22 +89,21 @@ export default async function DashboardPage() {
             ))}
           </div>
           <p className="muted">
-            Sunday ko poori weekly report WhatsApp + email par milegi. Calls:{" "}
-            {data.weekly.callsCompleted}/{data.weekly.callsScheduled} ho gayi.
+            A full weekly report arrives on WhatsApp and email every Sunday. Calls completed: {data.weekly.callsCompleted} of {data.weekly.callsScheduled}.
           </p>
         </article>
 
         <AdminControls initial={settings} />
 
         <article className="tile">
-          <h3>📞 Aane wali calls</h3>
+          <h3>📞 Upcoming calls</h3>
           {data.upcomingCalls.map((c) => (
             <div className="report-row" key={c.at}>
-              <span>{c.label} ({c.slot === "morning" ? "subah" : "shaam"})</span>
+              <span>{c.label} ({c.slot === "morning" ? "morning" : "evening"})</span>
               <strong>{c.channel === "app" ? "📱 App" : "📞 Phone"}</strong>
             </div>
           ))}
-          <p className="muted">Parent ke timezone ({family.parentCity}) ke hisaab se.</p>
+          <p className="muted">Shown in your parent’s time zone ({family.parentCity}).</p>
         </article>
 
         <article className="tile" style={{ gridColumn: "span 2" }}>
@@ -123,23 +121,22 @@ export default async function DashboardPage() {
             {data.whatsappPreview.daily}
           </pre>
           <p className="muted">
-            Yehi report roz family ke WhatsApp par jayegi (WhatsApp Business API
-            approval ke baad). Weekly report Sunday ko.
+            This is the report your family receives on WhatsApp every day (once WhatsApp Business API approval is complete). The weekly report arrives on Sundays.
           </p>
         </article>
 
         <article className="tile">
           <h3>👨‍👩‍👧 Family</h3>
-          <div className="report-row"><span>{family.adminName} (aap)</span><strong>Admin</strong></div>
-          <p className="muted">Bhai-behen ko invite karein — report sabko milegi, paisa ek hi dega.</p>
-          <p><Link href="/login">Admin login (demo)</Link></p>
+          <div className="report-row"><span>{family.adminName} (you)</span><strong>Admin</strong></div>
+          <p className="muted">Invite your siblings — everyone receives the report, and only one person pays.</p>
+          <p><Link href="/login">Admin sign-in</Link></p>
         </article>
       </div>
 
       <p className="notice" style={{ marginTop: 28 }}>
         {data.demo
-          ? "Ye demo dashboard hai — onboarding karte hi aapke parent ki jaankari yahan dikhegi. Asli report roz ki voice call / app baatcheet ke baad aayegi."
-          : "Report abhi demo hai — asli report roz ki voice call / app baatcheet ke baad yahin aur WhatsApp par aayegi."}
+          ? "This is a sample dashboard. Once you complete onboarding, your parent’s information will appear here, and real reports will follow each daily call or app conversation."
+          : "Reports are sample data for now. Real reports will appear here and on WhatsApp after each daily call or app conversation."}
       </p>
     </section>
   );

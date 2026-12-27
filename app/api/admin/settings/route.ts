@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   if (guard.response) return guard.response;
 
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body) return NextResponse.json({ message: "JSON body bhejein." }, { status: 400 });
+  if (!body) return NextResponse.json({ message: "Please send a JSON body." }, { status: 400 });
 
   const familyId =
     (typeof body.familyId === "string" && body.familyId) ||
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   const result = validateAdminSettings(body, familyId);
   if (!result.ok) {
     return NextResponse.json(
-      { message: "Settings theek karein.", errors: result.errors },
+      { message: "Please review your settings.", errors: result.errors },
       { status: 422 },
     );
   }
@@ -58,8 +58,8 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     message: settings.appEnabled
-      ? "Settings save ho gayi — app (Tovia) on hai."
-      : "Settings save ho gayi — normal phone call chalegi.",
+      ? "Settings saved — the app (Tovia) is on."
+      : "Settings saved — regular phone calls are active.",
     settings,
     upcomingCalls,
     authMode: guard.authMode,

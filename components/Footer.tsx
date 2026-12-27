@@ -6,7 +6,7 @@ export default function Footer() {
         Kinara is a caring check-in companion, not a doctor or emergency service.
         Our AI always says it is an AI, and parents can stop calls anytime.
       </p>
-      <p className="muted">Made with love for Maa, Papa, Mom and Dad — in India, the US, and everywhere family lives apart. 🙏</p>
+      <p className="muted">Made with love for Mom and Dad — in India, the US, and everywhere family lives apart.</p>
     </footer>
   );
 }

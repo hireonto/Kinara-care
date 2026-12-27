@@ -23,13 +23,13 @@ export async function POST(request: Request) {
     log.warn("webhook.signature_rejected");
     incrementCounter("webhook.razorpay.rejected");
     return NextResponse.json(
-      { message: "Signature galat hai." },
+      { message: "Invalid signature." },
       { status: 400, headers: { "x-request-id": requestId } },
     );
   }
   let event: { event?: string; payload?: { subscription?: { entity?: Record<string, unknown> } } } = {};
   try { event = JSON.parse(rawBody); } catch {
-    return NextResponse.json({ message: "JSON parse nahi hua." }, { status: 400 });
+    return NextResponse.json({ message: "Could not parse JSON." }, { status: 400 });
   }
   const type = event.event ?? "unknown";
   const entity = event.payload?.subscription?.entity ?? {};
@@ -66,7 +66,7 @@ export async function POST(request: Request) {
       received: true, duplicate: false, gateway: "razorpay", type, status,
       signatureVerified: verified, placeholder, familyId: family?.id ?? null,
       note: placeholder
-        ? "RAZORPAY_WEBHOOK_SECRET set nahi hai — placeholder mode, billing ke liye bharosa na karein."
+        ? "RAZORPAY_WEBHOOK_SECRET is not set — placeholder mode; do not rely on this for billing."
         : undefined,
     },
     { headers: { "x-request-id": requestId } },

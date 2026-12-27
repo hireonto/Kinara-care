@@ -53,7 +53,7 @@ export default function SuperAdminPage() {
     return (
       <section className="section">
         <h2>Super Admin console</h2>
-        <p className="notice">⚠️ {error} — Super Admin / Ops login chahiye.</p>
+        <p className="notice">⚠️ {error} — Super Admin / Ops sign-in required.</p>
       </section>
     );
   }
@@ -61,7 +61,7 @@ export default function SuperAdminPage() {
     return (
       <section className="section">
         <h2>Super Admin console</h2>
-        <p className="center muted">Load ho raha hai…</p>
+        <p className="center muted">Loading…</p>
       </section>
     );
   }
@@ -134,7 +134,7 @@ export default function SuperAdminPage() {
         {data.plans.map((p) => (
           <div className="tile" key={p.id}>
             <strong>{p.name}</strong>
-            <div className="muted">${p.usd}/mo · ₹{p.inr.toLocaleString("en-IN")}/mo · app {p.appIncluded ? "included" : "nahi"}</div>
+            <div className="muted">${p.usd}/mo · ₹{p.inr.toLocaleString("en-IN")}/mo · app {p.appIncluded ? "included" : "not included"}</div>
             <div>{p.tenants} tenant(s)</div>
           </div>
         ))}
@@ -178,7 +178,7 @@ export default function SuperAdminPage() {
 
       <h3 className="admin-h">Feature flags</h3>
       <p className="muted" style={{ fontFamily: "system-ui, sans-serif" }}>
-        Toggle abhi UI-only hai (preview). Production mein <code>FLAG_&lt;KEY&gt;</code> env
+        Toggles are UI-only for now (preview). In production, <code>FLAG_&lt;KEY&gt;</code> env
         ya FeatureFlag table se badlega.
       </p>
       <div className="table-wrap">
@@ -215,7 +215,7 @@ export default function SuperAdminPage() {
           <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Tenant</th><th>Detail</th></tr></thead>
           <tbody>
             {data.auditLogs.length === 0 && (
-              <tr><td colSpan={5} className="muted">Abhi koi audit entry nahi — console/API use karte hi yahan dikhega.</td></tr>
+              <tr><td colSpan={5} className="muted">No audit entries yet — they will appear here as the console and API are used.</td></tr>
             )}
             {data.auditLogs.map((a) => (
               <tr key={a.id}>
@@ -236,7 +236,7 @@ export default function SuperAdminPage() {
           <thead><tr><th>Gateway</th><th>Type</th><th>Verified</th><th>Summary</th><th>Received</th></tr></thead>
           <tbody>
             {data.webhookEvents.length === 0 && (
-              <tr><td colSpan={5} className="muted">Abhi koi webhook event nahi (gateway accounts pending).</td></tr>
+              <tr><td colSpan={5} className="muted">No webhook events yet (gateway accounts pending).</td></tr>
             )}
             {data.webhookEvents.map((w) => (
               <tr key={w.id}>

@@ -8,100 +8,124 @@ export default function Home() {
         <p className="muted">🌅 Kinara Care · for families living apart</p>
         <h1>Close to home,<br /><em>wherever you are.</em></h1>
         <p className="sub">
-          Aap chahe New York mein ho ya Bengaluru mein — Maa-Papa ko roz ek pyaari si
-          voice call jayegi, unki bhasha mein. Dawai ki yaad, tabiyat ki khabar,
-          aur aapko roz WhatsApp par report. Smartphone nahi hai to normal phone call, smartphone hai to Kinara app mein Tovia se baat — dono options hain, koi parent chhootega nahi.
+          Whether you live in New York, Toronto, or Bengaluru, your parents receive a
+          warm daily voice check-in in the language they are most comfortable with —
+          Hindi or English. We gently ask how they are feeling, remind them about
+          medication, and send you a daily WhatsApp report. No smartphone? They get a
+          regular phone call. Have a smartphone? They can talk to Tovia in the Kinara
+          app. Either way, no parent is left out.
         </p>
         <div className="hero-cta">
-          <Link href="/onboarding" className="btn">Start 7-day free trial ❤️</Link>
-          <Link href="/dashboard" className="btn btn-ghost">See a family report</Link>
+          <Link href="/onboarding" className="btn">Start your 7-day free trial ❤️</Link>
+          <Link href="/dashboard" className="btn btn-ghost">See a sample family report</Link>
         </div>
         <p className="trust">
-          🙏 Hindi + English · 🇮🇳 India &amp; 🇺🇸 US parents · AI hamesha sach bolti hai ki wo AI hai ·
-          Parent kabhi bhi call band kar sakte hain
+          Hindi &amp; English calls · Parents in India &amp; the US · Our AI always
+          identifies itself as AI · Parents can stop calls at any time
         </p>
       </section>
 
       <section className="section" id="how">
-        <h2>Kaise kaam karta hai?</h2>
-        <p className="center muted">10 minute mein setup. Admin (pay karne wala beta/beti) sab choose karta hai — plan, parent, call ya app.</p>
+        <h2>How it works</h2>
+        <p className="center muted">
+          Set up in about 10 minutes. As the Family Admin — the son or daughter who
+          pays — you choose the plan, add your parent, and decide between phone
+          calls and the app.
+        </p>
         <div className="grid steps">
           <div className="tile step">
             <div className="icon">👨‍👩‍👧</div>
-            <h3>1. Aap parent ko add karein</h3>
-            <p>Naam, bhasha, call ka time, dawai ki list aur emergency contacts — bas itna.</p>
+            <h3>1. Add your parent</h3>
+            <p>Their name, preferred language, call time, medication list, and emergency contacts. That is all we need.</p>
           </div>
           <div className="tile step">
             <div className="icon">📞</div>
-            <h3>2. Roz pyaari si call</h3>
+            <h3>2. A warm daily call</h3>
             <p>
-              &ldquo;Namaste Maa ji, main Kinara hoon, aapke bete ne bheja hai. Aaj tabiyat kaisi hai?
-              Khana khaya? Dawai li?&rdquo; — dheere, saaf, unki bhasha mein.
+              &ldquo;Hello, this is Kinara, calling on behalf of your daughter. How are
+              you feeling today? Have you eaten? Have you taken your medication?&rdquo;
+              — spoken slowly and clearly, in their language.
             </p>
           </div>
           <div className="tile step">
             <div className="icon">💌</div>
-            <h3>3. Aapko roz report</h3>
-            <p>WhatsApp par chhoti si report: mood, khana, neend, dawai — sab theek hai to sukoon, kuch gadbad ho to turant alert.</p>
+            <h3>3. A daily report for you</h3>
+            <p>
+              A short WhatsApp update on mood, meals, sleep, and medication — peace of
+              mind when all is well, and an immediate alert if something seems wrong.
+            </p>
           </div>
           <div className="tile step">
             <div className="icon">🚨</div>
-            <h3>4. Emergency mein turant</h3>
-            <p>Call na uthe ya takleef ki baat ho to pehle aapko, phir local contact ko, phir hamari human team ko — minuteon mein.</p>
+            <h3>4. Fast help in an emergency</h3>
+            <p>
+              If a call goes unanswered or your parent mentions feeling unwell, we alert
+              you first, then your local contact, then our human care team — within minutes.
+            </p>
           </div>
         </div>
       </section>
 
       <section className="section">
         <p className="quote">
-          &ldquo;Door rehkar sabse zyada dard yahi hota hai — Maa ne dawai li ya nahi,
-          khana khaya ya nahi. Kinara wahi khabar roz ghar tak laata hai.&rdquo;
+          &ldquo;The hardest part of living far away is not knowing — did Mom take her
+          medication? Did Dad eat today? Kinara brings that answer home, every day.&rdquo;
         </p>
-        <p className="center muted">— har NRI bete-beti ke dil ki baat</p>
+        <p className="center muted">— the thought behind every family we serve</p>
         <div className="grid">
           <div className="tile">
             <div className="icon">🗣️</div>
-            <h3>Unki bhasha, unki raftaar</h3>
-            <p>Hindi aur English aaj, regional bhashayein jald. Buzurgon ke liye dheere aur saaf awaaz.</p>
+            <h3>Their language, their pace</h3>
+            <p>Hindi and English today, with more regional languages coming soon. A calm, clear voice designed for older adults.</p>
           </div>
           <div className="tile">
             <div className="icon">💊</div>
-            <h3>Dawai kabhi na bhoolein</h3>
-            <p>Call ke andar aur WhatsApp par reminder, confirmation ke saath. Miss ho to family ko khabar.</p>
+            <h3>Medication, never forgotten</h3>
+            <p>Reminders during the call and on WhatsApp, with confirmation. If a dose is missed, your family is notified.</p>
           </div>
           <div className="tile">
             <div className="icon">🤝</div>
-            <h3>AI + insaan, dono saath</h3>
-            <p>AI roz baat karti hai, lekin mushkil ghadi mein hamari human team call karti hai. Jhooth kabhi nahi — AI apne aap ko AI hi kehti hai.</p>
+            <h3>AI, backed by real people</h3>
+            <p>AI handles the daily conversation; our human team steps in when it matters most. And we never pretend — our AI always says it is AI.</p>
           </div>
         </div>
       </section>
 
       <section className="section">
-        <h2>Do options — har parent ke liye</h2>
-        <p className="center muted">Admin decide karega kaunsa option on rahega. Parent ko kuch manage nahi karna.</p>
+        <h2>Two ways to stay close — for every parent</h2>
+        <p className="center muted">You decide which option is active. Your parent never has to manage anything.</p>
         <div className="grid">
           <div className="tile">
             <div className="icon">📞</div>
-            <h3>Normal phone call · Basic $49</h3>
-            <p>Smartphone nahi hai? Koi baat nahi. Roz normal phone par pyaari si call, dawai reminder aur family ko WhatsApp report.</p>
+            <h3>Regular phone call · Basic $49</h3>
+            <p>No smartphone? No problem. A warm daily call on their regular phone, medication reminders, and a WhatsApp report for your family.</p>
           </div>
           <div className="tile">
             <div className="icon">📱</div>
             <h3>Kinara mobile app · Plus &amp; Care</h3>
-            <p>Parent ke phone par ek bada button. Reminder time par Tovia bolegi, aur parent Tovia se sawal bhi pooch sakenge — &ldquo;Kal doctor ke paas kab jana hai?&rdquo; Emergency button bhi wahi.</p>
+            <p>
+              One large button on your parent&rsquo;s phone. Tovia speaks reminders out
+              loud, and your parent can ask questions back — &ldquo;When is my doctor&rsquo;s
+              appointment?&rdquo; An emergency button is always right there.
+            </p>
           </div>
           <div className="tile">
             <div className="icon">👨‍👩‍👧</div>
-            <h3>Admin aap hain</h3>
-            <p>Pay karne wala beta/beti hi Family Admin hai — plan choose karein, parent add karein, app on/off karein, call time badlein. Sab aapke haath mein.</p>
+            <h3>You are in control</h3>
+            <p>
+              The son or daughter who pays is the Family Admin — choose the plan, add
+              your parent, turn the app on or off, and change call times anytime.
+            </p>
           </div>
         </div>
       </section>
 
       <section className="section" id="pricing">
-        <h2>Ek chai se kam, roz ka sukoon</h2>
-        <p className="center muted">NRI families ke liye dollar mein, India ke liye rupaye mein. 7 din free, card nahi chahiye.</p>
+        <h2>Peace of mind, for less than a coffee a day</h2>
+        <p className="center muted">
+          Priced in dollars for families in the US and abroad, and in rupees for
+          families in India. Start with a 7-day free trial — no card required.
+        </p>
         <PricingCards />
       </section>
     </>

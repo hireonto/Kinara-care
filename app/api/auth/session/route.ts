@@ -17,7 +17,7 @@ import {
 export async function GET(request: Request) {
   const session = getSession(request);
   if (!session) {
-    return NextResponse.json({ message: "Login nahi hai.", code: "unauthenticated" }, { status: 401 });
+    return NextResponse.json({ message: "You are not signed in.", code: "unauthenticated" }, { status: 401 });
   }
   return NextResponse.json({ session });
 }
@@ -25,14 +25,14 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (!demoAuthAllowed()) {
     return NextResponse.json(
-      { message: "Demo login band hai. Asli login (Google/email) setup pending hai." },
+      { message: "Demo sign-in is disabled. Real sign-in (Google/email) setup is pending." },
       { status: 501 },
     );
   }
   const body = (await request.json().catch(() => ({}))) as { familyId?: string };
   const session = demoSession(body.familyId);
   const response = NextResponse.json({
-    message: "Demo Family Admin login ho gaya (sirf local testing ke liye).",
+    message: "Demo Family Admin sign-in complete (local testing only).",
     session,
   });
   response.headers.set("Set-Cookie", encodeSessionCookie(session));
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
-  const response = NextResponse.json({ message: "Logout ho gaya." });
+  const response = NextResponse.json({ message: "You have been signed out." });
   response.headers.set(
     "Set-Cookie",
     `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,

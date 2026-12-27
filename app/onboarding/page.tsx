@@ -35,7 +35,7 @@ export default function OnboardingPage() {
       };
       if (!res.ok) {
         setErrors(data.errors ?? {});
-        setServerMessage(data.message ?? "Kuch gadbad hui, dobara try karein.");
+        setServerMessage(data.message ?? "Something went wrong. Please try again.");
         return;
       }
       try {
@@ -46,7 +46,7 @@ export default function OnboardingPage() {
       setServerMessage(data.message ?? "");
       setDone(true);
     } catch {
-      setServerMessage("Server se connect nahi ho paya. Internet check karke dobara try karein.");
+      setServerMessage("We could not reach the server. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -56,14 +56,14 @@ export default function OnboardingPage() {
     return (
       <section className="section">
         <div className="success">
-          <h2>🙏 Dhanyavaad! {parentName || "Aapke parent"} ka Kinara saath shuru ho raha hai.</h2>
+          <h2>Thank you! Kinara is getting ready for {parentName || "your parent"}.</h2>
           <p>
             {serverMessage ||
-              "7-day free trial set ho gaya hai (abhi koi call ya payment nahi hua)."}
-            {channel === "call" ? " Pehli call se pehle hum parent ko WhatsApp/SMS par bata denge ki call kis number se aayegi," : " Hum parent ke phone par Kinara app setup karne mein madad karenge, Tovia ka bada button samjhayenge,"}
-            aur pehli call par unki consent li jayegi.
+              "Your 7-day free trial is set up. No call has been placed and no payment has been taken yet."}
+            {channel === "call" ? " Before the first call, we will let your parent know by WhatsApp or SMS which number the call will come from," : " We will help set up the Kinara app on your parent’s phone and show them the large Tovia button,"}
+            and on the first call we will ask for their consent before continuing.
           </p>
-          <p><Link href="/dashboard" className="btn">Family dashboard dekhein →</Link></p>
+          <p><Link href="/dashboard" className="btn">View your family dashboard →</Link></p>
         </div>
       </section>
     );
@@ -71,10 +71,9 @@ export default function OnboardingPage() {
 
   return (
     <section className="section">
-      <h2>Parent ko add karein ❤️</h2>
+      <h2>Add your parent ❤️</h2>
       <p className="center muted">
-        Sirf 10 minute. Aap Family Admin honge — plan, parent aur call/app option sab aap choose karenge.
-        Parent ko kuch manage nahi karna: sirf call uthana hai ya app ka bada button dabana hai.
+        It takes about 10 minutes. You will be the Family Admin — you choose the plan, add your parent, and pick phone calls or the app. Your parent never has to manage anything: they simply answer the call or tap one large button in the app.
       </p>
       <form className="form" onSubmit={handleSubmit}>
         {(serverMessage || Object.keys(errors).length > 0) && (
@@ -86,9 +85,9 @@ export default function OnboardingPage() {
           </div>
         )}
         <fieldset>
-          <legend>👨‍👩‍👧 Aapki jaankari (Family Admin)</legend>
+          <legend>👨‍👩‍👧 Your details (Family Admin)</legend>
           <div className="two">
-            <label className="field">Aapka naam
+            <label className="field">Your name
               <input required name="adminName" placeholder="e.g. Priya Sharma" />
             </label>
             <label className="field">Email
@@ -96,7 +95,7 @@ export default function OnboardingPage() {
             </label>
           </div>
           <div className="two">
-            <label className="field">Aap kahan rehte hain?
+            <label className="field">Where do you live?
               <select name="adminCountry" defaultValue="US">
                 <option value="US">United States</option>
                 <option value="IN">India</option>
@@ -107,116 +106,116 @@ export default function OnboardingPage() {
                 <option value="OTHER">Other</option>
               </select>
             </label>
-            <label className="field">WhatsApp number (report ke liye)
+            <label className="field">WhatsApp number (for daily reports)
               <input required name="adminWhatsapp" placeholder="+1 …" />
             </label>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend>🌅 Parent ki jaankari</legend>
+          <legend>🌅 Your parent’s details</legend>
           <div className="two">
-            <label className="field">Parent ka naam
-              <input required name="parentName" placeholder="e.g. Kamla Devi (Maa)"
+            <label className="field">Parent’s name
+              <input required name="parentName" placeholder="e.g. Kamla Devi"
                 value={parentName} onChange={(e) => setParentName(e.target.value)} />
             </label>
-            <label className="field">Rishta
+            <label className="field">Relationship
               <select name="relation" defaultValue="mother">
-                <option value="mother">Maa / Mother</option>
-                <option value="father">Papa / Father</option>
-                <option value="both">Maa + Papa (dono)</option>
+                <option value="mother">Mother</option>
+                <option value="father">Father</option>
+                <option value="both">Both parents</option>
                 <option value="other">Other family elder</option>
               </select>
             </label>
           </div>
           <div className="two">
-            <label className="field">Parent ka phone number
+            <label className="field">Parent’s phone number
               <input required name="parentPhone" placeholder="+91 …" />
             </label>
-            <label className="field">Sheher / City
+            <label className="field">City
               <input required name="parentCity" placeholder="e.g. Lucknow, India" />
             </label>
           </div>
           <div className="two">
-            <label className="field">Umar (age)
+            <label className="field">Age
               <input type="number" min={50} max={110} name="parentAge" placeholder="72" />
             </label>
-            <label className="field">Bhasha / Language
+            <label className="field">Call language
               <select name="language" defaultValue="hi">
                 <option value="hi">Hindi</option>
                 <option value="en">English</option>
-                <option value="hi-en">Hindi + English mix</option>
-                <option value="pa">Punjabi (jald)</option>
-                <option value="bn">Bengali (jald)</option>
-                <option value="ta">Tamil (jald)</option>
-                <option value="te">Telugu (jald)</option>
-                <option value="mr">Marathi (jald)</option>
-                <option value="es">Spanish — US (jald)</option>
+                <option value="hi-en">Hindi + English</option>
+                <option value="pa">Punjabi (coming soon)</option>
+                <option value="bn">Bengali (coming soon)</option>
+                <option value="ta">Tamil (coming soon)</option>
+                <option value="te">Telugu (coming soon)</option>
+                <option value="mr">Marathi (coming soon)</option>
+                <option value="es">Spanish — US (coming soon)</option>
               </select>
             </label>
           </div>
-          <label className="field">Health notes (optional — e.g. BP, sugar, ghutne ka dard)
-            <textarea name="healthNotes" rows={2} placeholder="Sirf wahi likhein jo call mein dhyaan rakhna hai. Hum diagnosis nahi karte." />
+          <label className="field">Health notes (optional — e.g. blood pressure, diabetes, knee pain)
+            <textarea name="healthNotes" rows={2} placeholder="Share only what we should keep in mind on calls. We do not provide medical diagnosis." />
           </label>
         </fieldset>
 
         <fieldset>
-          <legend>📞 Roz ki call</legend>
+          <legend>📞 Daily calls</legend>
           <div className="two">
-            <label className="field">Call ka time (parent ke time par)
+            <label className="field">Call time (in your parent’s time zone)
               <input type="time" name="callTime" defaultValue="09:00" required />
             </label>
-            <label className="field">Kitni baar?
+            <label className="field">How often?
               <select name="frequency" defaultValue="daily1">
-                <option value="daily1">Roz 1 baar (Basic)</option>
-                <option value="daily2">Roz 2 baar — subah + shaam (Plus)</option>
-                <option value="weekdays">Sirf weekdays</option>
+                <option value="daily1">Once a day (Basic)</option>
+                <option value="daily2">Twice a day — morning + evening (Plus)</option>
+                <option value="weekdays">Weekdays only</option>
               </select>
             </label>
           </div>
-          <label className="field">Awaaz / Voice
+          <label className="field">Voice
             <select name="voice" defaultValue="female">
-              <option value="female">Mahila awaaz (beti jaisi)</option>
-              <option value="male">Purush awaaz (bete jaisi)</option>
+              <option value="female">Female voice</option>
+              <option value="male">Male voice</option>
             </select>
           </label>
         </fieldset>
 
         <fieldset>
-          <legend>📱 Parent kaise judenge? (Admin choice)</legend>
-          <label className="field">Option chunein
+          <legend>📱 How will your parent connect? (your choice)</legend>
+          <label className="field">Choose an option
             <select name="channel" value={channel} onChange={(e) => {
               setChannel(e.target.value);
               // App needs Plus/Care; normal call maps to Basic.
               if (e.target.value !== "call" && plan === "basic") setPlan("plus");
               if (e.target.value === "call") setPlan("basic");
             }}>
-              <option value="call">📞 Normal phone call — smartphone nahi chahiye (Basic $49)</option>
-              <option value="app">📱 Kinara mobile app — Tovia reminder bolegi, parent sawal bhi pooch sakenge (Plus/Care)</option>
-              <option value="both">Dono — app + normal call backup (Plus/Care)</option>
+              <option value="call">📞 Regular phone call — no smartphone needed (Basic $49)</option>
+              <option value="app">📱 Kinara mobile app — Tovia speaks reminders, and your parent can ask questions (Plus/Care)</option>
+              <option value="both">Both — app + regular call backup (Plus/Care)</option>
             </select>
           </label>
           {channel !== "call" && (
-            <p className="muted">App Plus ($79) aur Care ($129) plan mein included hai. Hum parent ke phone par app setup mein madad karenge — ek bada Tovia button, reminder aur emergency button.</p>
+            <p className="muted">The app is included in Plus ($79) and Care ($129). We will help set it up on your parent’s phone — one large Tovia button, reminders, and an emergency button.</p>
           )}
           {channel === "call" && (
-            <p className="muted">Basic plan mein roz normal phone call aayegi. Baad mein kabhi bhi Plus par upgrade karke app on kar sakte hain — admin dashboard se.</p>
+            <p className="muted">Basic includes a daily call on a regular phone. You can upgrade to Plus and turn on the app anytime from your admin dashboard.</p>
           )}
         </fieldset>
 
         <fieldset>
-          <legend>💊 Dawaiyaan</legend>
-          <label className="field">Dawai ka naam + time (har line mein ek)
+          <legend>💊 Medication</legend>
+          <label className="field">Medication + time (one per line)
             <textarea name="medicines" rows={4}
-              placeholder={"Amlodipine 5mg — subah 8 baje\nMetformin 500mg — khane ke baad raat 9 baje"} />
+              placeholder={"Amlodipine 5mg — 8:00 AM\nMetformin 500mg — 9:00 PM after dinner"} />
           </label>
         </fieldset>
 
         <fieldset>
           <legend>🚨 Emergency contacts</legend>
           <div className="two">
-            <label className="field">Local contact naam (padosi / rishtedaar)
-              <input required name="localName" placeholder="e.g. Ramesh bhaiya" />
+            <label className="field">Local contact name (neighbor or relative)
+              <input required name="localName" placeholder="e.g. Ramesh Kumar" />
             </label>
             <label className="field">Local contact phone
               <input required name="localPhone" placeholder="+91 …" />
@@ -234,13 +233,13 @@ export default function OnboardingPage() {
 
         <fieldset>
           <legend>💳 Plan</legend>
-          <label className="field">Plan chunein (7 din free trial, card nahi chahiye)
+          <label className="field">Choose your plan (7-day free trial, no card required)
             <select name="plan" value={plan} onChange={(e) => {
               setPlan(e.target.value);
               if (e.target.value === "basic") setChannel("call");
               if (e.target.value !== "basic" && channel === "call") setChannel("both");
             }}>
-              <option value="basic">Kinara Basic — $49 / ₹999 · normal phone call</option>
+              <option value="basic">Kinara Basic — $49 / ₹999 · regular phone call</option>
               <option value="plus">Kinara Plus — $79 / ₹1,799 · call + mobile app (Tovia)</option>
               <option value="care">Kinara Care — $129 / ₹3,499 · call + mobile app + care manager</option>
             </select>
@@ -248,19 +247,16 @@ export default function OnboardingPage() {
           <label className="check">
             <input type="checkbox" name="consentDeclared" required />
             <span>
-              Main confirm karta/karti hoon ki parent ko is service ke baare mein pata hai.
-              Pehli call par Kinara AI apne aap ko AI batakar unki consent legi,
-              aur parent kabhi bhi call band kar sakte hain.
+              I confirm that my parent knows about this service. On the first call, Kinara’s AI will identify itself as AI and ask for their consent, and my parent can stop calls at any time.
             </span>
           </label>
         </fieldset>
 
         <button type="submit" className="btn" style={{ width: "100%" }} disabled={submitting}>
-          {submitting ? "Save ho raha hai…" : "7-day free trial shuru karein 🙏"}
+          {submitting ? "Saving…" : "Start my 7-day free trial"}
         </button>
         <p className="muted center" style={{ fontFamily: "system-ui, sans-serif", fontSize: ".88rem" }}>
-          Trial mein card nahi chahiye. Abhi koi call/payment nahi hoga — pehli
-          call telephony setup ke baad scheduled time par jayegi.
+          No card required for the trial. No call or payment happens now — the first call is placed at your scheduled time once telephony setup is complete.
         </p>
       </form>
     </section>

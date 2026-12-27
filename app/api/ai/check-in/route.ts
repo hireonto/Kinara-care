@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     body.language === "en" || body.language === "hi-en" ? body.language : "hi";
 
   const orchestrator = new CheckInOrchestrator({
-    parentName: body.parentName?.trim() || "Maa",
+    parentName: body.parentName?.trim() || "your parent",
     language,
     familyAdminName: body.familyAdminName,
     medicines: body.medicines,

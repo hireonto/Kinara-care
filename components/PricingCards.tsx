@@ -9,7 +9,7 @@ export default function PricingCards() {
   const [status, setStatus] = useState<string>("");
 
   async function checkout(planId: string) {
-    setStatus("Checkout khul raha hai…");
+    setStatus("Opening checkout…");
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -21,9 +21,9 @@ export default function PricingCards() {
         window.location.assign(data.url);
         return;
       }
-      setStatus(data.message ?? "Checkout jald aa raha hai. Pehle 7-day free trial shuru karein.");
+      setStatus(data.message ?? "Checkout is coming soon. Start with the 7-day free trial.");
     } catch {
-      setStatus("Checkout abhi setup ho raha hai. 7-day free trial se shuru karein — card nahi chahiye.");
+      setStatus("Checkout is still being set up. Start with the 7-day free trial — no card required.");
     }
   }
 
@@ -40,7 +40,7 @@ export default function PricingCards() {
       <div className="cards">
         {plans.map((plan) => (
           <article key={plan.id} className={`card ${plan.highlighted ? "card-hot" : ""}`}>
-            {plan.highlighted && <span className="badge">Most loved ❤️</span>}
+            {plan.highlighted && <span className="badge">Most popular ❤️</span>}
             <h3>{plan.name}</h3>
             <p className="price">
               {currency === "usd" ? `$${plan.usd}` : `₹${plan.inr.toLocaleString("en-IN")}`}
@@ -62,8 +62,7 @@ export default function PricingCards() {
       </div>
       {status && <p className="notice" role="status">{status}</p>}
       <p className="muted center">
-        Dono parents ek ghar mein? +40% add-on. Pause ya cancel kabhi bhi, ek click mein.
-        Pehle mahine 7-day money-back.
+        Both parents in one home? Add the second parent for +40%. Pause or cancel anytime in one click. 7-day money-back guarantee in your first month.
       </p>
     </div>
   );
