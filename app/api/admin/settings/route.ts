@@ -17,7 +17,7 @@ import { generateSchedule } from "@/lib/scheduling";
  * include the Tovia app.
  */
 export async function GET(request: Request) {
-  const guard = requireRole(request, ["family_admin", "ops"]);
+  const guard = requireRole(request, ["super_admin", "family_admin", "ops"]);
   if (guard.response) return guard.response;
   const familyId =
     new URL(request.url).searchParams.get("familyId") ??

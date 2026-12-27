@@ -1,0 +1,8 @@
+# Monorepo workspace declaration. The web app still installs/builds
+# from the repo root with npm (Vercel), so root package.json does NOT
+# declare npm workspaces yet — that would pull Expo (apps/mobile) into
+# every web install. Adopt pnpm/turbo workspaces when apps/web moves
+# under apps/ (see apps/web/README.md).
+packages:
+  - "apps/*"
+  - "packages/*"

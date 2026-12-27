@@ -1,0 +1,349 @@
+// Kinara Care — production database schema (Postgres via Prisma).
+//
+// Status: schema file only. No DATABASE_URL is committed and Prisma is
+// not installed yet, so the app still runs on lib/store.ts (JSON file)
+// for local/pilot. Production cutover (see README runbook):
+//   npm i prisma @prisma/client && npx prisma migrate deploy
+// with DATABASE_URL added via secure entry / secret manager.
+//
+// Tenant isolation: every tenant-scoped model carries `tenantId` and
+// queries MUST filter by it (packages/shared/src/tenant.ts). A tenant
+// is one family: one paying Family Admin + parent profile(s).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  OPS
+  FAMILY_ADMIN
+  FAMILY_VIEWER
+  PARENT
+  LOCAL_CONTACT
+}
+
+enum TenantStatus {
+  TRIAL
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum PlanId {
+  BASIC
+  PLUS
+  CARE
+}
+
+enum Channel {
+  CALL
+  APP
+  BOTH
+}
+
+enum CallStatus {
+  SCHEDULED
+  RINGING
+  IN_PROGRESS
+  COMPLETED
+  MISSED
+  FAILED
+  ESCALATED
+}
+
+enum RiskLevel {
+  NONE
+  WATCH
+  URGENT
+  EMERGENCY
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  PAUSED
+  CANCELLED
+}
+
+enum Gateway {
+  STRIPE
+  RAZORPAY
+}
+
+model Tenant {
+  id           String       @id @default(cuid())
+  name         String
+  status       TenantStatus @default(TRIAL)
+  planId       PlanId       @default(BASIC)
+  trialEndsAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  memberships  Membership[]
+  parents      ParentProfile[]
+  calls        CallSession[]
+  reports      DailyReport[]
+  subscription Subscription?
+  usage        UsageRecord[]
+  auditLogs    AuditLog[]
+  escalations  EscalationEvent[]
+
+  @@index([status, planId])
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  phone        String?
+  // Platform roles (SUPER_ADMIN/OPS) have no tenant membership; their
+  // cross-tenant access is audit-logged. Family roles join via Membership.
+  platformRole Role?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  memberships  Membership[]
+  auditLogs    AuditLog[]
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  role      Role
+  createdAt DateTime @default(now())
+
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([userId, role])
+}
+
+model ParentProfile {
+  id             String   @id @default(cuid())
+  tenantId       String
+  name           String
+  relation       String
+  phone          String
+  city           String
+  age            Int?
+  language       String   @default("hi") // hi | en | hi-en | regional later
+  timezone       String   @default("Asia/Kolkata")
+  channel        Channel  @default(CALL)
+  callTime       String // "HH:MM" parent-local
+  eveningCallTime String?
+  frequency      String   @default("daily1") // daily1 | daily2 | weekdays
+  voice          String   @default("female")
+  healthNotes    String?
+  // Consent: taken on first AI call; withdrawal stops all calls.
+  consentAt      DateTime?
+  consentWithdrawnAt DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  medicines      Medicine[]
+  contacts       EmergencyContact[]
+  calls          CallSession[]
+  reports        DailyReport[]
+
+  @@index([tenantId])
+}
+
+model Medicine {
+  id        String        @id @default(cuid())
+  parentId  String
+  name      String
+  time      String?
+  note      String?
+  parent    ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([parentId])
+}
+
+model EmergencyContact {
+  id        String        @id @default(cuid())
+  parentId  String
+  name      String
+  phone     String
+  relation  String?
+  kind      String        @default("local") // local | doctor
+  parent    ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([parentId])
+}
+
+model CallSession {
+  id             String     @id @default(cuid())
+  tenantId       String
+  parentId       String
+  scheduledAt    DateTime
+  startedAt      DateTime?
+  endedAt        DateTime?
+  status         CallStatus @default(SCHEDULED)
+  channel        Channel    @default(CALL)
+  attempt        Int        @default(1)
+  risk           RiskLevel  @default(NONE)
+  // Encrypted object-storage key; recordings never live in Postgres.
+  recordingKey   String?
+  transcript     String?
+  summary        Json?
+  providerCallId String?    @unique
+  createdAt      DateTime   @default(now())
+
+  tenant         Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent         ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  turns          CallTurn[]
+  escalations    EscalationEvent[]
+
+  @@index([tenantId, scheduledAt])
+  @@index([status, scheduledAt])
+}
+
+model CallTurn {
+  id        String      @id @default(cuid())
+  callId    String
+  role      String // assistant | parent
+  stage     String
+  text      String
+  at        DateTime    @default(now())
+  call      CallSession @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([callId, at])
+}
+
+model DailyReport {
+  id                 String        @id @default(cuid())
+  tenantId           String
+  parentId           String
+  date               DateTime      @db.Date
+  mood               String?
+  food               String?
+  sleep              String?
+  medicinesTaken     String?
+  headline           String?
+  whatsappSentAt     DateTime?
+  createdAt          DateTime      @default(now())
+
+  tenant             Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent             ParentProfile @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, date])
+  @@index([tenantId, date])
+}
+
+model Subscription {
+  id             String             @id @default(cuid())
+  tenantId       String             @unique
+  gateway        Gateway
+  externalId     String?            @unique // Stripe sub_… / Razorpay sub_…
+  customerId     String?
+  planId         PlanId
+  currency       String // USD | INR
+  status         SubscriptionStatus @default(TRIALING)
+  currentPeriodEnd DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoices       Invoice[]
+}
+
+model Invoice {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  externalId     String?  @unique
+  amountMinor    Int // cents / paise
+  currency       String
+  status         String
+  issuedAt       DateTime @default(now())
+
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId])
+}
+
+// Webhook idempotency: (gateway, externalEventId) unique — a replayed
+// delivery is acknowledged without re-applying billing changes.
+model WebhookEvent {
+  id                String   @id @default(cuid())
+  gateway           Gateway
+  externalEventId   String
+  type              String
+  signatureVerified Boolean  @default(false)
+  payloadSummary    String
+  processedAt       DateTime?
+  receivedAt        DateTime @default(now())
+
+  @@unique([gateway, externalEventId])
+  @@index([receivedAt])
+}
+
+// Append-only. Application code never updates or deletes audit rows.
+model AuditLog {
+  id         String   @id @default(cuid())
+  tenantId   String?
+  actorId    String
+  actorRole  String
+  action     String
+  detail     String?
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  tenant     Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model FeatureFlag {
+  key       String   @id
+  enabled   Boolean  @default(false)
+  // Optional per-tenant override list; empty = global.
+  tenantIds String[] @default([])
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+// Metering for super-admin usage + plan limits (calls, minutes, AI
+// tokens, WhatsApp messages). One row per tenant per day per metric.
+model UsageRecord {
+  id        String   @id @default(cuid())
+  tenantId  String
+  date      DateTime @db.Date
+  metric    String // calls | call_minutes | ai_tokens | whatsapp_messages
+  quantity  Int      @default(0)
+
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, date, metric])
+  @@index([tenantId, date])
+}
+
+model EscalationEvent {
+  id           String       @id @default(cuid())
+  tenantId     String
+  callId       String?
+  risk         RiskLevel
+  reason       String
+  actions      String[]     @default([])
+  slaMinutes   Int?
+  acknowledgedAt DateTime?
+  resolvedAt   DateTime?
+  createdAt    DateTime     @default(now())
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  call         CallSession? @relation(fields: [callId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([risk, resolvedAt])
+}

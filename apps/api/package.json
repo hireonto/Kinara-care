@@ -1,0 +1,1 @@
+{"description":"Kinara Care backend API service skeleton. Live API today = Next.js routes in the web app; this is the extraction target.","engines":{"node":">=20"},"name":"@kinara/api","private":true,"scripts":{"dev":"node --experimental-strip-types src/server.ts","typecheck":"tsc --noEmit -p tsconfig.json"},"version":"0.1.0"}

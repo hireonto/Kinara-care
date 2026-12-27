@@ -1,0 +1,1 @@
+{"description":"Kinara Care shared enterprise primitives: RBAC, tenant isolation, structured logging/observability, audit trail, feature flags.","exports":{".":"./src/index.ts"},"main":"src/index.ts","name":"@kinara/shared","private":true,"scripts":{"typecheck":"tsc --noEmit -p tsconfig.json"},"type":"module","version":"0.1.0"}

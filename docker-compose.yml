@@ -1,0 +1,63 @@
+# Kinara Care local/staging stack: web + Postgres + Redis.
+#   docker compose up --build        # web on http://localhost:3003
+# Postgres/Redis are for the production cutover (prisma/schema.prisma,
+# BullMQ queues); the web app still runs on the JSON store until
+# DATABASE_URL wiring lands. Change the dev password before any
+# non-local use; real secrets via .env / secret manager only.
+services:
+  web:
+    build: .
+    ports:
+      - "3003:3000"
+    environment:
+      DATABASE_URL: postgresql://kinara:kinara-dev-only@postgres:5432/kinara
+      REDIS_URL: redis://redis:6379
+      KINARA_DATA_FILE: /data/kinara.json
+    volumes:
+      - kinara-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: kinara
+      POSTGRES_USER: kinara
+      POSTGRES_PASSWORD: kinara-dev-only
+    ports:
+      - "5432:5432"
+    volumes:
+      - kinara-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kinara -d kinara"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Voice worker (LiveKit SIP + @kinara/ai-layer) — placeholder profile,
+  # enable once telephony/LiveKit accounts exist:
+  #   docker compose --profile voice up
+  voice-worker:
+    image: node:20-alpine
+    profiles: ["voice"]
+    command: ["node", "-e", "console.log('voice worker pending: telephony + LiveKit wiring (see README runbook)')"]
+    environment:
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      TELEPHONY_PROVIDER: ${TELEPHONY_PROVIDER:-}
+
+volumes:
+  kinara-data:
+  kinara-postgres:

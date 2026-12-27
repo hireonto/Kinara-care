@@ -16,6 +16,12 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@kinara/ai-layer": [
+        "./packages/ai-layer/src/index.ts"
+      ],
+      "@kinara/shared": [
+        "./packages/shared/src/index.ts"
       ]
     },
     "plugins": [
