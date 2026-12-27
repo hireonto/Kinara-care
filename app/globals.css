@@ -89,3 +89,14 @@ a { color: var(--rose-dark); }
 .week { display: flex; gap: 8px; justify-content: space-between; margin-top: 14px; }
 .day { flex: 1; text-align: center; background: var(--cream); border-radius: 14px; padding: 12px 4px; font-family: system-ui, sans-serif; font-size: .85rem; }
 .footer { text-align: center; padding: 44px 5vw; border-top: 1px solid var(--line); background: var(--peach); margin-top: 40px; }
+
+/* Super admin console */
+.admin-console { max-width: 1250px; }
+.admin-h { margin-top: 40px; font-size: 1.4rem; }
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-top: 14px; }
+.admin-table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: .92rem; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.admin-table th { background: var(--cream); font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-table code { font-size: .85em; }
+.pill-red { background: #fbe9e4; color: var(--rose-dark); }

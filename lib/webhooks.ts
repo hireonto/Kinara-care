@@ -8,13 +8,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * placeholder mode: the event is recorded but flagged
  * `signatureVerified: false` and must never be trusted for billing.
  *
- * TODO(production):
- * - Add real secrets via secure entry (STRIPE_WEBHOOK_SECRET,
- *   RAZORPAY_WEBHOOK_SECRET) — never commit them.
- * - Stripe: also enforce timestamp tolerance (replay protection) and
- *   handle event-id idempotency; prefer the official SDK's
- *   `stripe.webhooks.constructEvent` once `stripe` is installed.
- * - Map gateway price/plan IDs to Kinara plans and persist invoices.
+ * Implemented: HMAC verify, Stripe timestamp tolerance (replay
+ * protection, 5 min), multiple v1 signatures during secret rotation,
+ * and event-id idempotency in lib/store.ts (unique constraint in
+ * prisma/schema.prisma for production).
+ * TODO(production): add real secrets via secure entry
+ * (STRIPE_WEBHOOK_SECRET, RAZORPAY_WEBHOOK_SECRET — never commit them),
+ * map gateway price/plan IDs to Kinara plans, persist invoices.
  */
 
 function safeEqualHex(a: string, b: string): boolean {
@@ -24,25 +24,38 @@ function safeEqualHex(a: string, b: string): boolean {
 }
 
 /** Stripe: header `stripe-signature: t=<ts>,v1=<hmac of "ts.payload">`. */
+export const STRIPE_TIMESTAMP_TOLERANCE_SECONDS = 300;
+
 export function verifyStripeSignature(
   rawBody: string,
   signatureHeader: string | null,
   secret: string | undefined,
-): { verified: boolean; placeholder: boolean } {
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+): { verified: boolean; placeholder: boolean; reason?: string } {
   if (!secret) return { verified: false, placeholder: true };
-  if (!signatureHeader) return { verified: false, placeholder: false };
-  const parts = Object.fromEntries(
-    signatureHeader.split(",").map((kv) => {
-      const [k, ...rest] = kv.split("=");
-      return [k.trim(), rest.join("=").trim()];
-    }),
-  );
-  if (!parts.t || !parts.v1) return { verified: false, placeholder: false };
-  // TODO: reject if |now - t| > 5 minutes (replay protection).
+  if (!signatureHeader) return { verified: false, placeholder: false, reason: "missing_header" };
+  let timestamp = "";
+  const signatures: string[] = [];
+  for (const kv of signatureHeader.split(",")) {
+    const [k, ...rest] = kv.split("=");
+    const key = k.trim();
+    const value = rest.join("=").trim();
+    if (key === "t") timestamp = value;
+    // Multiple v1 values appear during webhook-secret rotation.
+    if (key === "v1" && value) signatures.push(value);
+  }
+  if (!timestamp || signatures.length === 0) {
+    return { verified: false, placeholder: false, reason: "malformed_header" };
+  }
+  const ts = Number(timestamp);
+  if (!Number.isFinite(ts) || Math.abs(nowSeconds - ts) > STRIPE_TIMESTAMP_TOLERANCE_SECONDS) {
+    return { verified: false, placeholder: false, reason: "timestamp_outside_tolerance" };
+  }
   const expected = createHmac("sha256", secret)
-    .update(`${parts.t}.${rawBody}`, "utf8")
+    .update(`${timestamp}.${rawBody}`, "utf8")
     .digest("hex");
-  return { verified: safeEqualHex(expected, parts.v1), placeholder: false };
+  const verified = signatures.some((sig) => safeEqualHex(expected, sig));
+  return { verified, placeholder: false, reason: verified ? undefined : "signature_mismatch" };
 }
 
 /** Razorpay: header `x-razorpay-signature: <hmac-sha256 hex of raw body>`. */

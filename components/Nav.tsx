@@ -11,6 +11,7 @@ export default function Nav() {
         <Link href="/#how">How it works</Link>
         <Link href="/pricing">Pricing</Link>
         <Link href="/dashboard">Family dashboard</Link>
+        <Link href="/super-admin">Super Admin</Link>
         <Link href="/onboarding" className="btn btn-small">Start free trial</Link>
       </nav>
     </header>

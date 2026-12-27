@@ -145,10 +145,23 @@ export async function saveSettings(settings: AdminSettings): Promise<AdminSettin
   return saved;
 }
 
+/**
+ * Record a webhook delivery with idempotency: if the same
+ * (gateway, externalEventId) was already processed, returns the
+ * existing record with `duplicate: true` and the caller must NOT
+ * re-apply billing changes. Production enforces this with the unique
+ * constraint in prisma/schema.prisma (WebhookEvent).
+ */
 export async function recordWebhookEvent(
   event: Omit<WebhookEventRecord, "id" | "receivedAt">,
-): Promise<WebhookEventRecord> {
+): Promise<WebhookEventRecord & { duplicate: boolean }> {
   const store = await load();
+  if (event.externalEventId) {
+    const existing = store.webhookEvents.find(
+      (e) => e.gateway === event.gateway && e.externalEventId === event.externalEventId,
+    );
+    if (existing) return { ...existing, duplicate: true };
+  }
   const record: WebhookEventRecord = {
     ...event,
     id: newId("evt"),
@@ -156,7 +169,12 @@ export async function recordWebhookEvent(
   };
   store.webhookEvents.push(record);
   await persist(store);
-  return record;
+  return { ...record, duplicate: false };
+}
+
+export async function listWebhookEvents(limit = 50): Promise<WebhookEventRecord[]> {
+  const store = await load();
+  return [...store.webhookEvents].slice(-limit).reverse();
 }
 
 /** Apply a gateway subscription status to a family, if we can match one. */

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/domain";
+import { can, type Permission } from "@kinara/shared";
 
 /**
  * Auth placeholder structure.
@@ -23,7 +24,9 @@ export type SessionUser = {
   name: string;
   email: string;
   role: Role;
+  /** Tenant = one family. `familyId` is the legacy name for the same id. */
   familyId?: string;
+  tenantId?: string;
 };
 
 export type Session = {
@@ -44,14 +47,15 @@ export function authRequired(): boolean {
   return process.env.KINARA_REQUIRE_AUTH === "true";
 }
 
-export function demoSession(familyId?: string): Session {
+export function demoSession(familyId?: string, role: Role = "family_admin"): Session {
   return {
     user: {
-      id: "usr_demo_admin",
-      name: "Priya Sharma (demo)",
+      id: role === "super_admin" ? "usr_demo_super_admin" : "usr_demo_admin",
+      name: role === "super_admin" ? "Shivam (demo super admin)" : "Priya Sharma (demo)",
       email: "demo@kinara.care",
-      role: "family_admin",
+      role,
       familyId,
+      tenantId: familyId,
     },
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     provider: "demo",
@@ -122,6 +126,40 @@ export function requireRole(
       authMode: "session",
       response: NextResponse.json(
         { message: "Is action ke liye Family Admin hona zaroori hai.", code: "forbidden" },
+        { status: 403 },
+      ),
+    };
+  }
+  return { session, authMode: "session" };
+}
+
+/** Permission-based guard (RBAC matrix in @kinara/shared). Same
+ *  demo-open behaviour as requireRole until real auth is wired;
+ *  a present session is always permission-checked. */
+export function requirePermission(
+  request: Request,
+  permission: Permission,
+): { session: Session | null; authMode: "session" | "demo-open"; response?: NextResponse } {
+  const session = getSession(request);
+  if (!session) {
+    if (authRequired()) {
+      return {
+        session: null,
+        authMode: "demo-open",
+        response: NextResponse.json(
+          { message: "Login karein — ye area restricted hai.", code: "unauthenticated" },
+          { status: 401 },
+        ),
+      };
+    }
+    return { session: null, authMode: "demo-open" };
+  }
+  if (!can(session.user.role, permission)) {
+    return {
+      session,
+      authMode: "session",
+      response: NextResponse.json(
+        { message: "Is action ki permission nahi hai.", code: "forbidden", permission },
         { status: 403 },
       ),
     };

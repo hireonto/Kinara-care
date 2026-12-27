@@ -1,0 +1,1 @@
+{"description":"Kinara Care voice AI layer: orchestration, STT/TTS/LLM adapters, Hindi/English elder check-in prompts, escalation logic. No provider keys in code — env placeholders only.","exports":{".":"./src/index.ts"},"main":"src/index.ts","name":"@kinara/ai-layer","private":true,"scripts":{"typecheck":"tsc --noEmit -p tsconfig.json"},"type":"module","version":"0.1.0"}

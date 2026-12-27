@@ -11,6 +11,7 @@
  * - ops: Kinara team (audit-logged).
  */
 export type Role =
+  | "super_admin"
   | "family_admin"
   | "family_viewer"
   | "parent"
@@ -88,6 +89,8 @@ export type AdminSettings = {
 export type WebhookEventRecord = {
   id: string;
   gateway: "stripe" | "razorpay";
+  /** Gateway event id — (gateway, externalEventId) is the idempotency key. */
+  externalEventId?: string;
   type: string;
   /** false while no webhook secret is configured (local placeholder mode). */
   signatureVerified: boolean;
