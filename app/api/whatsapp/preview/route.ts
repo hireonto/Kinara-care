@@ -36,10 +36,10 @@ export async function POST(request: Request) {
       text = missedCallAlert(parentName, language);
       break;
     case "emergency":
-      text = emergencyAlert(parentName, body.detail?.trim() || "madad chahiye", language);
+      text = emergencyAlert(parentName, body.detail?.trim() || "needs help", language);
       break;
     case "medicine":
-      text = medicineReminder(body.medicine?.trim() || "subah ki dawai", language);
+      text = medicineReminder(body.medicine?.trim() || "morning medication", language);
       break;
     case "daily":
     default:

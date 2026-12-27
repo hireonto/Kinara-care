@@ -13,28 +13,28 @@ import { plans } from "@/lib/plans";
  */
 
 export const demoDailyReport: DailyReport = {
-  parentName: "Maa (Kamla Devi)",
-  dateLabel: "aaj",
-  callTimeLabel: "subah 9:04",
-  mood: "Khush / shaant 😊",
-  food: "Nashta ho gaya",
-  sleep: "7 ghante, theek",
-  medicinesTaken: "Subah ki li ✓",
-  discomfort: "Ghutne mein halka dard",
+  parentName: "Kamla Devi",
+  dateLabel: "today",
+  callTimeLabel: "9:04 AM",
+  mood: "Happy and calm 😊",
+  food: "Breakfast done",
+  sleep: "7 hours, slept well",
+  medicinesTaken: "Morning dose taken ✓",
+  discomfort: "Mild knee pain",
   quote:
-    "Beta, aaj subah mandir gayi thi, mann bahut shaant hai. Nashta kar liya, dawai bhi le li. Tum apna dhyaan rakhna.",
-  nextCallLabel: "aaj shaam 7:00",
+    "I went for my morning walk today and feel very peaceful. I have had breakfast and taken my medication. You take care of yourself too.",
+  nextCallLabel: "today at 7:00 PM",
 };
 
 export const demoWeeklyReport: WeeklyReport = {
-  parentName: "Maa (Kamla Devi)",
-  weekLabel: "is hafte",
+  parentName: "Kamla Devi",
+  weekLabel: "this week",
   callsCompleted: 12,
   callsScheduled: 14,
   medicineAdherencePct: 96,
-  moodSummary: "zyadaatar khush/shaant, ek din thakaan",
-  highlights: ["Mandir roz ja rahi hain", "Neend behtar hui"],
-  concerns: ["Ghutne ka dard — doctor visit par poochhein"],
+  moodSummary: "mostly happy and calm, tired one day",
+  highlights: ["Morning walks every day", "Sleep has improved"],
+  concerns: ["Knee pain — ask at the next doctor visit"],
 };
 
 export const demoWeek = [
@@ -59,7 +59,7 @@ export async function buildDashboard(familyId?: string) {
   const weekly: WeeklyReport = family
     ? { ...demoWeeklyReport, parentName: family.parentName }
     : demoWeeklyReport;
-  const language = family?.language ?? "hi-en";
+  const language = family?.language ?? "en";
 
   const upcomingCalls = generateSchedule(
     {
@@ -89,9 +89,9 @@ export async function buildDashboard(familyId?: string) {
       : {
           id: DEMO_FAMILY_ID,
           adminName: "Priya",
-          parentName: "Maa (Kamla Devi)",
+          parentName: "Kamla Devi",
           parentCity: "Lucknow",
-          language: "hi-en" as const,
+          language: "en" as const,
           channel: "both" as const,
           status: "trial" as const,
           trialEndsAt: new Date(Date.now() + 3 * 86400000).toISOString(),
@@ -100,7 +100,7 @@ export async function buildDashboard(familyId?: string) {
             { name: "Vitamin D", note: "1 PM" },
             { name: "Metformin", note: "9 PM" },
           ],
-          localContactName: "Ramesh bhaiya",
+          localContactName: "Ramesh Kumar",
         },
     plan: {
       id: plan.id,

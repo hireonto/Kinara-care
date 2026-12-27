@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   };
   const plan = plans.find((p) => p.id === body.planId);
   if (!plan) {
-    return NextResponse.json({ message: "Plan nahi mila." }, { status: 400 });
+    return NextResponse.json({ message: "Plan not found." }, { status: 400 });
   }
 
   const currency = body.currency === "inr" ? "inr" : "usd";
@@ -37,8 +37,8 @@ export async function POST(request: Request) {
       {
         message:
           currency === "usd"
-            ? `${plan.name} ($${plan.usd}/month) — Stripe checkout setup ho raha hai. Tab tak 7-day free trial shuru karein, card nahi chahiye.`
-            : `${plan.name} (₹${plan.inr}/month) — Razorpay/UPI checkout setup ho raha hai. Tab tak 7-day free trial shuru karein, card nahi chahiye.`,
+            ? `${plan.name} ($${plan.usd}/month) — Stripe checkout is being set up. Start with the 7-day free trial — no card required.`
+            : `${plan.name} (₹${plan.inr}/month) — Razorpay/UPI checkout is being set up. Start with the 7-day free trial — no card required.`,
         plan: plan.id,
         currency,
         gateway,
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   // return { url }. Webhooks already handle the subscription lifecycle.
   return NextResponse.json(
     {
-      message: "Gateway keys mil gayi hain — checkout session banana baaki hai (TODO).",
+      message: "Gateway keys are configured — checkout session creation is still pending (TODO).",
       status: "keys_present_not_wired",
       plan: plan.id,
       currency,

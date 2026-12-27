@@ -33,7 +33,7 @@ export async function GET(request: Request) {
     if (!access.ok) {
       logger.warn("tenant.access_denied", { requestId, tenantId: requested, reason: access.reason });
       return NextResponse.json(
-        { message: "Ye family data aapke account ka nahi hai.", code: "cross_tenant_forbidden" },
+        { message: "This family data does not belong to your account.", code: "cross_tenant_forbidden" },
         { status: 403, headers: { "x-request-id": requestId } },
       );
     }

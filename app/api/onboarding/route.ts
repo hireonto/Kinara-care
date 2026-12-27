@@ -12,13 +12,13 @@ import { generateSchedule } from "@/lib/scheduling";
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body) {
-    return NextResponse.json({ message: "JSON body bhejein." }, { status: 400 });
+    return NextResponse.json({ message: "Please send a JSON body." }, { status: 400 });
   }
 
   const result = validateOnboarding(body);
   if (!result.ok) {
     return NextResponse.json(
-      { message: "Kuch jaankari theek karni hai.", errors: result.errors },
+      { message: "Please review a few details below.", errors: result.errors },
       { status: 422 },
     );
   }
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json(
     {
-      message: `Dhanyavaad! ${family.parentName} ka 7-day free trial shuru ho gaya hai. Pehli call par AI apne aap ko AI batakar consent legi.`,
+      message: `Thank you! The 7-day free trial for ${family.parentName} has started. On the first call, our AI will identify itself as AI and ask for consent.`,
       familyId: family.id,
       status: family.status,
       trialEndsAt: family.trialEndsAt,

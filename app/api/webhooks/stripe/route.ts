@@ -25,13 +25,13 @@ export async function POST(request: Request) {
     log.warn("webhook.signature_rejected", { reason });
     incrementCounter("webhook.stripe.rejected");
     return NextResponse.json(
-      { message: "Signature galat hai.", code: reason },
+      { message: "Invalid signature.", code: reason },
       { status: 400, headers: { "x-request-id": requestId } },
     );
   }
   let event: { id?: string; type?: string; data?: { object?: Record<string, unknown> } } = {};
   try { event = JSON.parse(rawBody); } catch {
-    return NextResponse.json({ message: "JSON parse nahi hua." }, { status: 400 });
+    return NextResponse.json({ message: "Could not parse JSON." }, { status: 400 });
   }
   const type = event.type ?? "unknown";
   const object = event.data?.object ?? {};
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       received: true, duplicate: false, gateway: "stripe", type, status,
       signatureVerified: verified, placeholder, familyId: family?.id ?? null,
       note: placeholder
-        ? "STRIPE_WEBHOOK_SECRET set nahi hai — placeholder mode, billing ke liye bharosa na karein."
+        ? "STRIPE_WEBHOOK_SECRET is not set — placeholder mode; do not rely on this for billing."
         : undefined,
     },
     { headers: { "x-request-id": requestId } },

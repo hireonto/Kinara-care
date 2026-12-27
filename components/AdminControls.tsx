@@ -66,7 +66,7 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
       // Private mode etc. — API copy still saves.
     }
     setSaving(true);
-    setStatus("Save ho raha hai…");
+    setStatus("Saving…");
     try {
       const res = await fetch("/api/admin/settings", {
         method: "POST",
@@ -77,12 +77,12 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
         message?: string;
         settings?: AdminSettings;
       };
-      if (!res.ok) throw new Error(data.message ?? "Save nahi hua.");
+      if (!res.ok) throw new Error(data.message ?? "Could not save.");
       if (data.settings) setSettings(data.settings);
-      setStatus(`✅ ${data.message ?? "Settings save ho gayi."}`);
+      setStatus(`✅ ${data.message ?? "Settings saved."}`);
     } catch (err) {
       setStatus(
-        `⚠️ ${err instanceof Error ? err.message : "Save nahi hua."} (is device par save hai, API sync baaki)`,
+        `⚠️ ${err instanceof Error ? err.message : "Could not save."} (saved on this device; sync pending)`,
       );
     } finally {
       setSaving(false);
@@ -93,7 +93,7 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
 
   return (
     <article className="tile">
-      <h3>⚙️ Admin controls (sirf aap — paying child)</h3>
+      <h3>⚙️ Admin controls (only you — the paying son or daughter)</h3>
 
       <label className="field">
         Plan
@@ -121,7 +121,7 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
           {plans.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name} — ${p.usd} / ₹{p.inr.toLocaleString("en-IN")}
-              {p.appIncluded ? " · app included" : " · normal call"}
+              {p.appIncluded ? " · app included" : " · phone call"}
             </option>
           ))}
         </select>
@@ -136,7 +136,7 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
         />
         <span>
           📱 Mobile app (Tovia) {settings.appEnabled ? "on ✓" : "off"}
-          {settings.planId === "basic" && " — Basic par app nahi, sirf normal call"}
+          {settings.planId === "basic" && " — not included in Basic; phone calls only"}
         </span>
       </label>
 
@@ -149,12 +149,12 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
             void save({ ...settings, callBackupEnabled: e.target.checked })
           }
         />
-        <span>📞 Normal call backup {settings.callBackupEnabled ? "on ✓" : "off"}</span>
+        <span>📞 Phone call backup {settings.callBackupEnabled ? "on ✓" : "off"}</span>
       </label>
 
       <div className="two">
         <label className="field">
-          Subah call time
+          Morning call time
           <input
             type="time"
             value={settings.callTime}
@@ -164,7 +164,7 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
           />
         </label>
         <label className="field">
-          Shaam call time
+          Evening call time
           <input
             type="time"
             value={settings.eveningCallTime ?? "19:00"}
@@ -178,7 +178,7 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
       </div>
 
       <label className="field">
-        Kitni baar?
+        How often?
         <select
           value={settings.frequency}
           disabled={saving}
@@ -186,17 +186,17 @@ export default function AdminControls({ initial }: { initial: AdminSettings }) {
             void save({ ...settings, frequency: e.target.value as Frequency })
           }
         >
-          <option value="daily1">Roz 1 baar</option>
+          <option value="daily1">Once a day</option>
           <option value="daily2" disabled={settings.planId === "basic"}>
-            Roz 2 baar — subah + shaam (Plus/Care)
+            Twice a day — morning + evening (Plus/Care)
           </option>
-          <option value="weekdays">Sirf weekdays</option>
+          <option value="weekdays">Weekdays only</option>
         </select>
       </label>
 
       <p className="muted">
-        Abhi: <strong>{plan.name}</strong> ·{" "}
-        {settings.appEnabled ? "📱 App + call" : "📞 Normal phone call"} · call{" "}
+        Current plan: <strong>{plan.name}</strong> ·{" "}
+        {settings.appEnabled ? "📱 App + call" : "📞 Phone call"} · calls at{" "}
         {settings.callTime}
         {settings.frequency === "daily2" && ` + ${settings.eveningCallTime ?? "19:00"}`}
       </p>

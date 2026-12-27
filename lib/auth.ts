@@ -113,7 +113,7 @@ export function requireRole(
         session: null,
         authMode: "demo-open",
         response: NextResponse.json(
-          { message: "Login karein — ye Family Admin ke liye hai.", code: "unauthenticated" },
+          { message: "Please sign in — this area is for the Family Admin.", code: "unauthenticated" },
           { status: 401 },
         ),
       };
@@ -125,7 +125,7 @@ export function requireRole(
       session,
       authMode: "session",
       response: NextResponse.json(
-        { message: "Is action ke liye Family Admin hona zaroori hai.", code: "forbidden" },
+        { message: "This action requires the Family Admin role.", code: "forbidden" },
         { status: 403 },
       ),
     };
@@ -147,7 +147,7 @@ export function requirePermission(
         session: null,
         authMode: "demo-open",
         response: NextResponse.json(
-          { message: "Login karein — ye area restricted hai.", code: "unauthenticated" },
+          { message: "Please sign in — this is a restricted area.", code: "unauthenticated" },
           { status: 401 },
         ),
       };
@@ -159,7 +159,7 @@ export function requirePermission(
       session,
       authMode: "session",
       response: NextResponse.json(
-        { message: "Is action ki permission nahi hai.", code: "forbidden", permission },
+        { message: "You do not have permission for this action.", code: "forbidden", permission },
         { status: 403 },
       ),
     };

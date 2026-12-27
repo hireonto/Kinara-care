@@ -43,7 +43,7 @@ function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
-/** Parse "Amlodipine 5mg — subah 8 baje" lines (form textarea) into medicines. */
+/** Parse "Amlodipine 5mg — 8:00 AM" lines (form textarea) into medicines. */
 export function parseMedicines(raw: unknown): Medicine[] {
   if (Array.isArray(raw)) {
     return raw
@@ -75,14 +75,14 @@ export function validateOnboarding(body: unknown): ValidationResult<OnboardingIn
   const errors: Record<string, string> = {};
 
   const adminName = str(b.adminName);
-  if (adminName.length < 2) errors.adminName = "Aapka naam likhein (Family Admin).";
-  if (!isEmail(b.adminEmail)) errors.adminEmail = "Sahi email likhein.";
-  if (!isPhone(b.adminWhatsapp)) errors.adminWhatsapp = "WhatsApp number sahi likhein, country code ke saath (e.g. +1 …).";
+  if (adminName.length < 2) errors.adminName = "Please enter your name (Family Admin).";
+  if (!isEmail(b.adminEmail)) errors.adminEmail = "Please enter a valid email address.";
+  if (!isPhone(b.adminWhatsapp)) errors.adminWhatsapp = "Please enter a valid WhatsApp number with country code (e.g. +1 …).";
 
   const parentName = str(b.parentName);
-  if (parentName.length < 2) errors.parentName = "Parent ka naam likhein.";
-  if (!isPhone(b.parentPhone)) errors.parentPhone = "Parent ka phone number sahi likhein (e.g. +91 …).";
-  if (!str(b.parentCity)) errors.parentCity = "Parent ka sheher likhein.";
+  if (parentName.length < 2) errors.parentName = "Please enter your parent’s name.";
+  if (!isPhone(b.parentPhone)) errors.parentPhone = "Please enter a valid phone number for your parent (e.g. +91 …).";
+  if (!str(b.parentCity)) errors.parentCity = "Please enter your parent’s city.";
 
   const relation = ["mother", "father", "both", "other"].includes(str(b.relation))
     ? (str(b.relation) as OnboardingInput["relation"])
@@ -92,7 +92,7 @@ export function validateOnboarding(body: unknown): ValidationResult<OnboardingIn
   if (b.parentAge !== undefined && b.parentAge !== "" && b.parentAge !== null) {
     const age = Number(b.parentAge);
     if (!Number.isInteger(age) || age < 40 || age > 115) {
-      errors.parentAge = "Umar 40–115 ke beech likhein.";
+      errors.parentAge = "Please enter an age between 40 and 115.";
     } else {
       parentAge = age;
     }
@@ -102,10 +102,10 @@ export function validateOnboarding(body: unknown): ValidationResult<OnboardingIn
     ? (str(b.language) as Language)
     : "hi";
 
-  if (!isValidTime(b.callTime)) errors.callTime = "Call ka time chunein (HH:MM).";
+  if (!isValidTime(b.callTime)) errors.callTime = "Please choose a call time (HH:MM).";
   const eveningCallTime = str(b.eveningCallTime) || undefined;
   if (eveningCallTime && !isValidTime(eveningCallTime)) {
-    errors.eveningCallTime = "Shaam ki call ka time sahi likhein (HH:MM).";
+    errors.eveningCallTime = "Please enter a valid evening call time (HH:MM).";
   }
 
   const frequency = FREQUENCIES.includes(str(b.frequency) as Frequency)
@@ -117,12 +117,12 @@ export function validateOnboarding(body: unknown): ValidationResult<OnboardingIn
     : "call";
 
   const planId = isPlanId(b.planId) ? b.planId : isPlanId(b.plan) ? b.plan : undefined;
-  if (!planId) errors.planId = "Plan chunein: Basic, Plus ya Care.";
+  if (!planId) errors.planId = "Please choose a plan: Basic, Plus, or Care.";
 
   // App (Tovia) is a Plus/Care feature; Basic is normal phone call only.
   if (planId === "basic" && channel !== "call") {
     errors.channel =
-      "Basic plan mein sirf normal phone call hai. App ke liye Plus ($79/₹1,799) ya Care ($129/₹3,499) chunein.";
+      "Basic includes regular phone calls only. For the app, choose Plus ($79/₹1,799) or Care ($129/₹3,499).";
   }
 
   const local = (typeof b.localContact === "object" && b.localContact !== null
@@ -130,13 +130,13 @@ export function validateOnboarding(body: unknown): ValidationResult<OnboardingIn
     : {}) as Record<string, unknown>;
   const localName = str(local.name) || str(b.localName);
   const localPhone = str(local.phone) || str(b.localPhone);
-  if (localName.length < 2) errors.localName = "Local emergency contact ka naam likhein.";
-  if (!isPhone(localPhone)) errors.localPhone = "Local contact ka phone sahi likhein.";
+  if (localName.length < 2) errors.localName = "Please enter your local emergency contact’s name.";
+  if (!isPhone(localPhone)) errors.localPhone = "Please enter a valid phone number for your local contact.";
 
   const consentDeclared = b.consentDeclared === true || b.consentDeclared === "true" || b.consent === true;
   if (!consentDeclared) {
     errors.consentDeclared =
-      "Confirm karein ki parent ko service ke baare mein pata hai. Consent bina service shuru nahi hogi.";
+      "Please confirm your parent knows about this service. We cannot start without their consent.";
   }
 
   if (Object.keys(errors).length > 0 || !planId) return { ok: false, errors };
@@ -184,11 +184,11 @@ export function validateAdminSettings(
   const b = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
   const errors: Record<string, string> = {};
 
-  if (!isPlanId(b.planId)) errors.planId = "Plan chunein: Basic, Plus ya Care.";
-  if (!isValidTime(b.callTime)) errors.callTime = "Call ka time sahi likhein (HH:MM).";
+  if (!isPlanId(b.planId)) errors.planId = "Please choose a plan: Basic, Plus, or Care.";
+  if (!isValidTime(b.callTime)) errors.callTime = "Please enter a valid call time (HH:MM).";
   const eveningCallTime = str(b.eveningCallTime) || undefined;
   if (eveningCallTime && !isValidTime(eveningCallTime)) {
-    errors.eveningCallTime = "Shaam ki call ka time sahi likhein (HH:MM).";
+    errors.eveningCallTime = "Please enter a valid evening call time (HH:MM).";
   }
   const frequency = FREQUENCIES.includes(str(b.frequency) as Frequency)
     ? (str(b.frequency) as Frequency)

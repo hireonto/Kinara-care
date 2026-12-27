@@ -5,10 +5,9 @@ export const metadata = { title: "Pricing — Kinara Care" };
 export default function PricingPage() {
   return (
     <section className="section">
-      <h2>Pricing — sukoon, bina surprise ke</h2>
+      <h2>Pricing — peace of mind, no surprises</h2>
       <p className="center muted">
-        $49/month se shuru NRI/US families ke liye, ₹999/month India ke liye.
-        Stripe (USD) aur Razorpay/UPI (INR) se secure payment. Pause ya cancel kabhi bhi.
+        Starting at $49/month for families in the US and abroad, and ₹999/month in India. Secure payment via Stripe (USD) or Razorpay/UPI (INR). Pause or cancel anytime.
       </p>
       <PricingCards />
     </section>
